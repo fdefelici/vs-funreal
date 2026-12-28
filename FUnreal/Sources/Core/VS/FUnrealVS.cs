@@ -349,7 +349,15 @@ namespace FUnreal
                 string uprojectPath = GetUProjectPath();
                 string relItemPath = XFilesystem.PathSubtract(eachPath, uprojectPath);
                 string[] parts = XFilesystem.PathSplit(relItemPath);
-                await _unrealDTE.AddSubpathToProjectAsync(parts);
+                try
+                {
+                    await _unrealDTE.AddSubpathToProjectAsync(parts);
+                }
+                catch (Exception e)
+                {
+                    //Showing empty folders is just a nice to have, so a failure must not prevent the package from loading
+                    Output.Warn("Cannot show empty folder in Solution Explorer: {0} ({1})", eachPath, e.Message);
+                }
             }
 
         }
