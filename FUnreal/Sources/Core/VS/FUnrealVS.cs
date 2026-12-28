@@ -189,8 +189,8 @@ namespace FUnreal
             await XThread.SwitchToUIThreadIfItIsNotAsync();
 
             var solution = await VS.Solutions.GetCurrentSolutionAsync();
-            if (solution == null) return false;
-            string solutionPath = solution.FullPath;
+            string solutionPath = solution?.FullPath;
+            if (string.IsNullOrEmpty(solutionPath)) return false; //VS can report a solution without a path (e.g. opening a single file)
             string uprojectPath = XFilesystem.ChangeFilePathExtension(solutionPath, "uproject");
             return XFilesystem.FileExists(uprojectPath);
         }
@@ -200,8 +200,8 @@ namespace FUnreal
             await XThread.SwitchToUIThreadIfItIsNotAsync();
 
             var solution = await VS.Solutions.GetCurrentSolutionAsync();
-            if (solution == null) return false;
-            string solutionPath = solution.FullPath;
+            string solutionPath = solution?.FullPath;
+            if (string.IsNullOrEmpty(solutionPath)) return false; //VS can report a solution without a path (e.g. opening a single file)
 
             string parentPath = XFilesystem.PathParent(solutionPath);
             return XFilesystem.FileExists(parentPath, false, "*.uprojectdirs");
