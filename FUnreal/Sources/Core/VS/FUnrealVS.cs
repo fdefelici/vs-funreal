@@ -189,8 +189,8 @@ namespace FUnreal
             await XThread.SwitchToUIThreadIfItIsNotAsync();
 
             var solution = await VS.Solutions.GetCurrentSolutionAsync();
-            if (solution == null) return false;
-            string solutionPath = solution.FullPath;
+            string solutionPath = solution?.FullPath;
+            if (string.IsNullOrEmpty(solutionPath)) return false; //VS can report a solution without a path (e.g. opening a single file)
             string uprojectPath = XFilesystem.ChangeFilePathExtension(solutionPath, "uproject");
             return XFilesystem.FileExists(uprojectPath);
         }
@@ -200,8 +200,8 @@ namespace FUnreal
             await XThread.SwitchToUIThreadIfItIsNotAsync();
 
             var solution = await VS.Solutions.GetCurrentSolutionAsync();
-            if (solution == null) return false;
-            string solutionPath = solution.FullPath;
+            string solutionPath = solution?.FullPath;
+            if (string.IsNullOrEmpty(solutionPath)) return false; //VS can report a solution without a path (e.g. opening a single file)
 
             string parentPath = XFilesystem.PathParent(solutionPath);
             return XFilesystem.FileExists(parentPath, false, "*.uprojectdirs");
@@ -349,7 +349,15 @@ namespace FUnreal
                 string uprojectPath = GetUProjectPath();
                 string relItemPath = XFilesystem.PathSubtract(eachPath, uprojectPath);
                 string[] parts = XFilesystem.PathSplit(relItemPath);
-                await _unrealDTE.AddSubpathToProjectAsync(parts);
+                try
+                {
+                    await _unrealDTE.AddSubpathToProjectAsync(parts);
+                }
+                catch (Exception e)
+                {
+                    //Showing empty folders is just a nice to have, so a failure must not prevent the package from loading
+                    Output.Warn("Cannot show empty folder in Solution Explorer: {0} ({1})", eachPath, e.Message);
+                }
             }
 
         }

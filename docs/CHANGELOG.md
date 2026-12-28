@@ -1,5 +1,10 @@
 # FUnreal Changelog
 
+## v0.3.3: Dec 28, 2026
+### Bug Fix
+* extension failed to load when opening a single file without a solution
+* extension failed to load when adding empty folders on solutions with a different folder layout (e.g. missing "Engine" folder)
+
 ## v0.3.2: Sep 06, 2026
 ### Improvements
 * use Build.bat instead of UnrealBuildTool.exe binary for UE5+

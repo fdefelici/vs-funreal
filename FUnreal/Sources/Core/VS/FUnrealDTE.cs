@@ -340,21 +340,20 @@ namespace FUnreal
                    -  Engine
                    -  Games
                        - Project
+
+               NOTE: Nodes must be looked up by name and not by position, because solution layout can change (e.g. "Engine" missing or other folders before "Games").
+                     Picking the wrong node could end up in a Solution Folder, where ProjectItems.AddFolder(..) always throws NotImplementedException.
            */
+            if (_project == null) return null;
 
             UIHierarchy SolutionExplorerNode = _DTE2.ToolWindows.SolutionExplorer;
             if (!SolutionExplorerNode.UIHierarchyItems.Expanded) SolutionExplorerNode.UIHierarchyItems.Expanded = true;
             if (SolutionExplorerNode.UIHierarchyItems.Count == 0) return null;
 
             UIHierarchyItem solutionNode = SolutionExplorerNode.UIHierarchyItems.Item(1);
-            if (!solutionNode.UIHierarchyItems.Expanded) solutionNode.UIHierarchyItems.Expanded = true;
-            if (solutionNode.UIHierarchyItems.Count == 0) return null;
+            if (!TryFindUIHierItemChild(solutionNode, "Games", out UIHierarchyItem gamesNode)) return null;
+            if (!TryFindUIHierItemChild(gamesNode, _project.Name, out UIHierarchyItem projectNode)) return null;
 
-            UIHierarchyItem gamesNode = solutionNode.UIHierarchyItems.Item(2);
-            if (!gamesNode.UIHierarchyItems.Expanded) gamesNode.UIHierarchyItems.Expanded = true;
-            if (gamesNode.UIHierarchyItems.Count == 0) return null;
-
-            UIHierarchyItem projectNode = gamesNode.UIHierarchyItems.Item(1);
             if (!projectNode.UIHierarchyItems.Expanded) projectNode.UIHierarchyItems.Expanded = true;
             if (projectNode.UIHierarchyItems.Count == 0) return null;
 
